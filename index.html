@@ -82,6 +82,23 @@
       setTimeout(function () { splash.classList.add('hide'); }, 300);
     });
     setTimeout(function () { fallback.style.display = 'block'; }, 12000);
+
+    /* Browser dengan beberapa akun Google kadang menampilkan error Google Drive.
+       Aplikasi selalu mengirim pesan begitu terbuka. Jika 5 detik setelah halaman
+       termuat pesan itu tidak datang, muat ulang tanpa membawa akun Google. */
+    var aplikasiSiap = false;
+    window.addEventListener('message', function (e) {
+      if (e.data && e.data.sibimta === 1) aplikasiSiap = true;
+    });
+    frame.addEventListener('load', function () {
+      setTimeout(function () {
+        if (aplikasiSiap || !('credentialless' in HTMLIFrameElement.prototype)) return;
+        var baru = frame.cloneNode(false);
+        baru.credentialless = true;
+        baru.src = APP_URL;
+        frame.replaceWith(baru);
+      }, 5000);
+    }, { once: true });
   }
 
   /* ----- Notifikasi dari aplikasi: angka di judul tab dan pop-up ----- */
